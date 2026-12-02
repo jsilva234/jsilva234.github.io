@@ -27,7 +27,7 @@ if n { }      // error: expected `bool`, found integer
 ### Ternary operator
 
 Rust has no ternary operator.  
-Given that `if` is an [expression](statements-vs-expressions.md#what-rust-adds), it can be used as such.  
+Given that `if` is an [expression](#what-rust-adds), it can be used as such.  
 It works as a ternary as long as both blocks end in a tail expression that evaluates to the expected type.  
 The blocks can hold more code before the tail expression.
 
@@ -78,7 +78,7 @@ If the pattern matches, bind its names. Otherwise run the `else` block.
 e.g. if `s.parse::<i32>()` is `Ok`, bind its value to `n` and continue. Otherwise `else` runs.  
 The `else` block must not fall through: it ends with `return`, `panic!`, `break`, etc.
 
-Useful to validate [Result](error-handling.md#result-usage) and [Option](null-none-results.md#option-use) outputs
+Useful to validate [Result](#result-usage) and [Option](#option-use) outputs
 
 ```rust
 let s = "2";

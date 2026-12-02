@@ -66,7 +66,7 @@ Because `&str` stores the `len`, it can point to a slice of a `String`.
 
 ### Type of a literal
 
-The literal's bytes live in the binary's read-only data and are never freed, so the reference is [`'static`](static.md#static).
+The literal's bytes live in the binary's read-only data and are never freed, so the reference is [`'static`](#static).
 ```rust
 let s: &str = "hé";             // elided form
 let s: &'static str = "hé";     // full form
