@@ -5,7 +5,7 @@ subtopic: Rust
 order: 22
 ---
 
-### Async
+### Async (TODO: look into async vs sync)
 
 ```rust
 // Cargo.toml: tokio = { version = "1", features = ["full"] }
