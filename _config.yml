@@ -213,7 +213,8 @@ compress_html:
   profile: false
   blanklines: false
   ignore:
-    envs: [development]
+    # envs: [development] # theme Chirpy has a bug in PRD on code blocks
+    envs: all
 
 exclude:
   - "*.gem"
