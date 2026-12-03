@@ -11,6 +11,11 @@ Notes live in `_second_brain/`. They are a second brain, not a tutorial.
 - Do not fold combinations of concepts (e.g. `impl` on a tuple struct) into a unit's example.
 - Use the bare minimum extra code needed for the example to compile or show its result (e.g. `println!` is fine).
 
+## Naming
+
+- URLs and permalinks use dashes (kebab-case): `/second-brain/programming/asynchronous-programming/`.
+- Folders and file names use underscores: `second_brain/`, `asynchronous_programming.markdown`.
+
 ## Markdown
 
 - When a line of prose is followed by a new line in the same paragraph, end it with a double space (two trailing spaces) so the markdown renders the line break.

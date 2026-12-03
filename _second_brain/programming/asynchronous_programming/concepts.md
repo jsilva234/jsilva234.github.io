@@ -1,7 +1,7 @@
 ---
 title: Async concepts
 topic: Programming
-subtopic: "Understanding async (TODO: look into async vs sync)"
+subtopic: "Asynchronous programming (TODO: look into async vs sync)"
 order: 23
 ---
 
@@ -175,7 +175,8 @@ print(asyncio.run(load()))       # 3
 ### Async
 
 The whole picture: non-blocking code, written so it reads top to bottom.  
-It gives concurrency without a thread per waiting thing.
+It gives concurrency without a thread per waiting thing.  
+It is concurrency, not parallelism: only one flow of code runs at any moment, tasks just take turns.
 
 ```python
 import asyncio

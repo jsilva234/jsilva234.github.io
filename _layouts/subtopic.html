@@ -2,7 +2,7 @@
 layout: page
 ---
 
-<p><a href="{{ '/second_brain/' | relative_url }}">&larr; Second Brain</a></p>
+<p><a href="{{ '/second-brain/' | relative_url }}">&larr; Second Brain</a></p>
 
 {% assign notes = site.second_brain | where: "topic", page.topic | where: "subtopic", page.subtopic | sort: "order" %}
 

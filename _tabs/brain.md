@@ -2,7 +2,7 @@
 title: Second Brain
 icon: fas fa-brain
 order: 2
-permalink: /second_brain/
+permalink: /second-brain/
 ---
 
 {% assign subtopic_pages = site.pages | where: "layout", "subtopic" %}
