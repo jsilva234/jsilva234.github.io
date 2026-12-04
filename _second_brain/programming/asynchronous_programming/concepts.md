@@ -5,153 +5,25 @@ subtopic: "Asynchronous programming (TODO: look into async vs sync)"
 order: 23
 ---
 
-Async exists to stop wasting the time a program spends waiting.
+A thread executes a single program ("flow") and if it stops to wait for some result (network request, timer, user input, etc), it's blocked and can't finish its execution.  
+If the program has to run once, this is not a problem... But there are scenarios in which a program, or part, needs to run multiple times having a queue of work to do (web servers, cycles, etc.).  
+To optimize, some languages allow for concurrency, allowing multiple flows of the same code to start.  
+When a flow is stuck it releases execution and the next flow can start/continue.
 
-### Waiting
+It's important to understand that this is not Parallelism. Only one flow runs at the same time.
 
-Most programs spend their time waiting, not computing: network, disk, timers.  
-The CPU is idle while the answer is on its way.
+## Concepts
 
-```python
-import time
+Task: code wrapped in what is required to keep execution state  
+Event Loop: Manages tasks. Starts tasks, waits for execution releases, decides what task runs next  
+Futures / Promises: Placeholder for result that blocked execution
 
-start = time.time()
-time.sleep(0.2)                  # stands in for a network call: CPU idle
-print(time.time() - start)       # ~0.2s spent doing nothing
-```
-
-### Blocking
-
-By default, the thread stops at the wait and does nothing else until it ends.
-
-```python
-import time
-
-def fetch(name):
-    time.sleep(1)                # blocks the whole thread
-    return name
-
-start = time.time()
-fetch("A")
-fetch("B")                       # can't start until A is done
-print(time.time() - start)       # ~2s
-```
-
-### The problem
-
-One stuck thread per wait doesn't scale.  
-A server with many clients either needs a thread per client (memory, switching) or makes clients queue behind each other.
-
-```python
-import time
-
-def serve(client):
-    time.sleep(1)                # waiting on this client
-    print("served", client)
-
-for c in ["A", "B", "C"]:        # C waits 2s before it even starts
-    serve(c)
-```
-
-### Non-blocking
-
-The fix: don't sit at the wait.  
-The thread starts the operation, moves on, and comes back when the result is ready.
-
-```python
-import socket
-
-a, b = socket.socketpair()
-a.setblocking(False)
-
-try:
-    a.recv(10)                   # nothing sent yet
-except BlockingIOError:
-    print("not ready, moving on")    # returns right away instead of waiting
-
-b.send(b"hi")
-print(a.recv(10))                # ready now: b'hi'
-```
-
-### Concurrency
-
-The result of non-blocking: several things in progress at the same time, by interleaving. One worker is enough.
-
-```python
-import asyncio, time
-
-async def fetch():
-    await asyncio.sleep(1)
-
-async def main():
-    start = time.time()
-    await asyncio.gather(fetch(), fetch())   # both wait at once, one thread
-    print(time.time() - start)               # ~1s, not 2s
-
-asyncio.run(main())
-```
-
-### Future
-
-Coming back later needs a handle for a value that isn't there yet.  
-Starting an async operation gives you one right away; the value is filled in later.  
-It can be in two states: not ready (pending) or ready (holds the value).
-
-```python
-import asyncio
-
-async def main():
-    f = asyncio.get_running_loop().create_future()   # "a result, eventually"
-    print(f.done())              # False: pending
-    f.set_result(42)
-    print(f.done(), f.result())  # True 42: ready
-
-asyncio.run(main())
-```
-
-### Task
-
-Something has to keep track of the futures in progress.  
-A task is a unit of async work that the runtime keeps track of.  
-Roughly: a future the runtime is driving to completion.
-
-```python
-import asyncio
-
-async def work():
-    await asyncio.sleep(1)
-    return 42
-
-async def main():
-    t = asyncio.create_task(work())   # the loop starts driving it
-    print(t.done())              # False
-    print(await t)               # 42
-    print(t.done())              # True
-
-asyncio.run(main())
-```
-
-### Event loop
-
-The runtime's loop that runs tasks.  
-A task runs until it has to wait, then pauses; the loop runs another task.  
-When the wait ends (response arrived, timer fired), the loop resumes the paused task.
-
-```python
-import asyncio
-
-async def job(name):
-    print(name, "start")
-    await asyncio.sleep(0)       # pause: the loop runs the other task
-    print(name, "end")
-
-async def main():
-    await asyncio.gather(job("A"), job("B"))
-
-asyncio.run(main())              # A start, B start, A end, B end
-```
+## Implementation
 
 ### async / await
+
+`async` creates coroutines that have a mechanism to release when blocked.  
+This means, using an example, only HTTP requests that use a coroutine can release the execution.
 
 Syntax over futures, so all of the above reads top to bottom.  
 `async` marks code that produces a future instead of a value.  
@@ -191,17 +63,43 @@ async def main():
 asyncio.run(main())              # B arrived, A arrived
 ```
 
-### Parallelism
+### Constraints
 
-Not the same as concurrency: several things running at the same instant. Needs several workers (cores).
+`await` by itself does nothing.  
+`await` only works with coroutines that can release the execution.  
+
+So for release to work, the library tools must also be async ready.
 
 ```python
-from multiprocessing import Pool
+import asyncio, time
 
-def square(n):
-    return n * n
+async def quick():
+    time.sleep(10)               # this sleep WILL block the execution
+    return 1
 
-if __name__ == "__main__":
-    with Pool(2) as p:           # 2 worker processes, can run on 2 cores
-        print(p.map(square, [1, 2, 3, 4]))   # [1, 4, 9, 16]
+async def main():
+    await quick()                # finishes without suspending, so no release
+    await asyncio.sleep(1)       # suspends: asyncio function know how to release
 ```
+
+### Future
+
+Placeholder for a result that doesn't exist yet.  
+`await` on a pending future releases the execution until someone sets the result.  
+Use case: start the work now, use the result later.
+
+```python
+import asyncio
+
+async def fetch():
+    await asyncio.sleep(1)
+    return 42
+
+async def main():
+    t = asyncio.create_task(fetch())   # a future: the result comes later
+    print("doing other work")           # runs right away
+    print(await t)                      # releases here, resumes with 42
+
+asyncio.run(main())
+```
+
