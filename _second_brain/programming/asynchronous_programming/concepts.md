@@ -1,7 +1,7 @@
 ---
 title: Async concepts
 topic: Programming
-subtopic: "Asynchronous programming (TODO: look into async vs sync)"
+subtopic: "Asynchronous programming"
 order: 23
 ---
 
