@@ -7,20 +7,8 @@ order: 22
 
 ### async fn
 
-Returns a future, not the value.  
-Lazy: nothing runs until something drives it.
-
-```rust
-async fn double(n: i32) -> i32 { n * 2 }
-
-fn main() {
-    let f = double(1);   // a Future, nothing ran
-}
-```
-
-### Future
-
-The `async` body compiles to a state machine that implements `Future`, not a coroutine object.  
+Contrary to Python, there's no coroutine object.  
+The `async` body compiles to a state machine that implements `Future`.  
 Its only method is `poll`, called by the executor: `Ready(value)` or `Pending`.
 
 ```rust
@@ -57,8 +45,10 @@ async fn main() {
 }
 ```
 
-Differs from other keywords: it's postfix, written like a field access, but it's syntax, not a method.  
-Unlike JS/Python (`await` first), it chains left to right with `?` and method calls.
+ATTENTION: `.await` is not a method or property. It's a language keyword.  
+It's postfix, written like a field access, but it's syntax, not a method.  
+Unlike JS/Python, where `await` comes first.  
+It allows chains left to right with `?` and method calls.
 
 ```rust
 async fn num() -> Result<i32, String> { Ok(4) }
