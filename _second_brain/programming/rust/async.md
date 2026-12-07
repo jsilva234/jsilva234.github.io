@@ -94,3 +94,37 @@ async fn main() {
     tokio::join!(blocks(), blocks());       // ~2s
 }
 ```
+
+## Usage
+
+```rust
+use std::time::Duration;
+use tokio::sync::mpsc;
+use tokio::time::{sleep, timeout};
+
+async fn double(n: i32) -> i32 { n * 2 }
+
+#[tokio::main]
+async fn main() {
+    // spawn: run as its own task, await the handle for the result
+    let h = tokio::spawn(double(4));
+    let x = h.await.unwrap();   // 8
+
+    // channel: send between tasks, recv releases until a value arrives
+    let (tx, mut rx) = mpsc::channel(8);
+    tokio::spawn(async move { tx.send(x).await.unwrap(); });
+    let y = rx.recv().await.unwrap();   // 8
+
+    // timeout: give up on a future after a duration
+    let r = timeout(Duration::from_secs(1), sleep(Duration::from_secs(5))).await;
+    println!("{}", r.is_err());   // true
+
+    // select!: first future to finish wins, the rest are dropped
+    tokio::select! {
+        _ = sleep(Duration::from_secs(1)) => println!("fast"),   // wins
+        _ = sleep(Duration::from_secs(2)) => println!("slow"),   // dropped
+    }
+
+    println!("{y}");   // 8
+}
+```
