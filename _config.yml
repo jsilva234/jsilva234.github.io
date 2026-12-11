@@ -193,6 +193,10 @@ defaults:
       # to update the code of all other post links in this project.
       permalink: /posts/:title/
   - scope:
+      path: second_brain # load mermaid on second brain pages
+    values:
+      mermaid: true
+  - scope:
       path: _drafts
     values:
       comments: false
