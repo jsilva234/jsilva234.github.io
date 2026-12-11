@@ -1,7 +1,7 @@
 ---
 layout: subtopic
-title: Multithreading (TODO)
+title: Multithreading
 topic: Programming
-subtopic: Multithreading (TODO)
+subtopic: Multithreading
 permalink: /second-brain/programming/multithreading/
 ---

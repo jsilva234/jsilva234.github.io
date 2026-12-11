@@ -10,10 +10,6 @@ order: 1
 An independent flow of execution inside a process.  
 A program starts with one (the main thread) and can start more.
 
-```rust
-std::thread::spawn(|| println!("hi"));
-```
-
 ### Process vs thread
 
 A process has its own memory. Threads of the same process share it.  
@@ -114,31 +110,14 @@ Avoids creating a thread per job and caps how many run at once.
 Code is thread safe when it behaves correctly no matter how the threads interleave.  
 Not thread safe means it only works if the threads happen not to overlap.
 
-Take a web server counting requests. Every request does `count = count + 1`, which is three steps: read, add, write.  
-Not thread safe: two requests read 41, both add one and both write 42. Two requests happened, the counter says one.  
-Thread safe: the increment is one indivisible step (an atomic) or happens under a mutex, so the second request always sees the first one's result.
-
-Take a cache shared by all request threads, backed by a plain map.  
-Not thread safe: one thread inserts while another reads. If the insert makes the map resize, the reader walks a structure that is half moved and gets garbage or crashes.  
-Thread safe: every access takes the same lock, or the map is a concurrent one that handles this internally.
+The failure is intermittent. It needs an unlucky interleaving, so the code passes tests and breaks under load.  
+Read-only data is thread safe with no extra work, since nothing changes.  
+Making each step safe is not enough, as the bank transfer below shows.
 
 Take a bank transfer: check that the balance covers the amount, then withdraw.  
 Not thread safe: with 100 in the account, two threads each withdraw 80. Both run the check before either withdraws, both pass, and the balance ends at -60.  
-Thread safe: the check and the withdraw run under one lock, so the second thread checks only after the first one finished.
-
-Take a lazily created singleton: create the object the first time someone asks for it.  
-Not thread safe: two threads both see "not created yet" and both create it, so there are two "single" objects.  
-Thread safe: the check and the creation are guarded together so it is created exactly once.
-
-Take a log file written by many threads.  
-Not thread safe: two threads write at the same time and their text interleaves, so one line contains pieces of two messages.  
-Thread safe: writes go through a lock, or through a queue read by a single writer thread.
-
-What the cases have in common is shared state with a gap between looking at it and changing it. Thread safe code closes that gap, either by making the whole step indivisible or by not sharing the state at all.
-
-The failure is intermittent. It needs an unlucky interleaving, so the code passes tests and breaks under load.  
-Read-only data is thread safe with no extra work, since nothing changes.  
-Making each step safe is not enough. In the bank case "check" and "withdraw" can each be safe on their own and the transfer is still wrong, because the gap between them is open.
+Thread safe: the check and the withdraw run under one lock, so the second thread checks only after the first one finished.  
+"Check" and "withdraw" can each be safe on their own and the transfer is still wrong, because the gap between them is open.
 
 ## How they relate
 
