@@ -169,8 +169,13 @@ pub use a::b::f;   // re-export: others can call `f` without knowing the path
 
 ```
 src/
-├── main.rs
-└── greetings.rs
+├── greetings.rs
+└── main.rs
+```
+
+```rust
+// greetings.rs
+pub fn hello() {}
 ```
 
 ```rust
@@ -180,11 +185,6 @@ mod greetings;   // loads src/greetings.rs
 fn main() {
     greetings::hello();
 }
-```
-
-```rust
-// greetings.rs
-pub fn hello() {}
 ```
 
 ### mod.rs
