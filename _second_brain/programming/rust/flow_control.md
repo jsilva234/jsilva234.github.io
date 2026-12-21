@@ -62,6 +62,7 @@ It also creates the names in the pattern when it matches.
 
 ```rust
 let a: Result<i32, String> = Ok(2);
+// think of, "bind to n if everything else match"
 if let Ok(n) = a {                      // expects Ok(2), n binds to 2
     println!("{}", n);                  // 2
 }
@@ -82,7 +83,8 @@ Useful to validate [Result](#result-usage) and [Option](#option-use) outputs
 
 ```rust
 let s = "2";
-let Ok(n) = s.parse::<i32>() else {
+// think of: "bind to n if result match or else panic" 
+let Ok(n) = s.parse::<i32>() else { 
     panic!("can't parse: {s}");
 };
 println!("{}", n);                  // 2
