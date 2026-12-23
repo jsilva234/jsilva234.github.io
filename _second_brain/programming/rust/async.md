@@ -95,7 +95,7 @@ async fn main() {
 }
 ```
 
-## Usage
+### Async usage examples
 
 ```rust
 use std::time::Duration;
