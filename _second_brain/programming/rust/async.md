@@ -67,8 +67,8 @@ An anonymous future, lazy like an `async fn` call.
 ```rust
 #[tokio::main]
 async fn main() {
-    let b = async { 3 };
-    let x = b.await;   // 3
+    let b = async { 3 };   // async block, a future that yields 3
+    let x = b.await;       // 3
 }
 ```
 
